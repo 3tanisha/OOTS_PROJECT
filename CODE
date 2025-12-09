@@ -1,0 +1,365 @@
+import java.util.ArrayList;
+
+import java.util.List;
+
+import java.util.Scanner;
+
+ 
+
+// Product class
+
+class Product {
+
+   private int id;
+
+   private String name;
+
+   private double price;
+
+ 
+
+   public Product(int id, String name, double price) {
+
+       this.id = id;
+
+       this.name = name;
+
+       this.price = price;
+
+   }
+
+ 
+
+   public int getId() { return id; }
+
+   public String getName() { return name; }
+
+   public double getPrice() { return price; }
+
+ 
+
+   @Override
+
+   public String toString() {
+
+       return id + ". " + name + " - $" + price;
+
+   }
+
+}
+
+ 
+
+// CartItem class
+
+class CartItem {
+
+   private Product product;
+
+   private int quantity;
+
+ 
+
+   public CartItem(Product product, int quantity) {
+
+       this.product = product;
+
+       this.quantity = quantity;
+
+   }
+
+ 
+
+   public Product getProduct() { return product; }
+
+   public int getQuantity() { return quantity; }
+
+   public void setQuantity(int quantity) { this.quantity = quantity; }
+
+   public double getTotalPrice() { return product.getPrice() * quantity; }
+
+ 
+
+   @Override
+
+   public String toString() {
+
+       return product.getName() + " (x" + quantity + ") - $" + getTotalPrice();
+
+   }
+
+}
+
+ 
+
+// ShoppingCart class
+
+class ShoppingCart {
+
+   private List<CartItem> items;
+
+ 
+
+   public ShoppingCart() {
+
+       items = new ArrayList<>();
+
+   }
+
+ 
+
+   public void addItem(Product product, int quantity) {
+
+       for (CartItem item : items) {
+
+           if (item.getProduct().getId() == product.getId()) {
+
+               item.setQuantity(item.getQuantity() + quantity);
+
+               System.out.println("✅ Updated quantity for " + product.getName());
+
+               return;
+
+           }
+
+       }
+
+       items.add(new CartItem(product, quantity));
+
+       System.out.println("🛍 Added " + product.getName() + " to cart.");
+
+   }
+
+ 
+
+   public void removeItem(int productId) {
+
+       items.removeIf(item -> item.getProduct().getId() == productId);
+
+       System.out.println("🗑 Item removed from cart.");
+
+   }
+
+ 
+
+   public void viewCart() {
+
+       if (items.isEmpty()) {
+
+           System.out.println("🛒 Your cart is empty.");
+
+           return;
+
+       }
+
+       System.out.println("\nYour Cart:");
+
+       for (CartItem item : items) {
+
+           System.out.println(" - " + item);
+
+       }
+
+       System.out.println("Total: $" + getTotal());
+
+   }
+
+ 
+
+   public double getTotal() {
+
+       double total = 0;
+
+       for (CartItem item : items) {
+
+           total += item.getTotalPrice();
+
+       }
+
+       return total;
+
+   }
+
+ 
+
+   public void checkout() {
+
+       if (items.isEmpty()) {
+
+           System.out.println("⚠ Your cart is empty. Add items before checkout.");
+
+           return;
+
+       }
+
+       viewCart();
+
+       System.out.println("\n💳 Checkout complete! Thank you for your purchase.");
+
+       items.clear();
+
+   }
+
+}
+
+ 
+
+// Main class
+
+public class ECommerceApp {
+
+   public static void main(String[] args) {
+
+       Scanner sc = new Scanner(System.in);
+
+       ShoppingCart cart = new ShoppingCart();
+
+ 
+
+       // Sample product catalog
+
+       List<Product> products = new ArrayList<>();
+
+       products.add(new Product(1, "Laptop", 1200.00));
+
+       products.add(new Product(2, "Smartphone", 799.99));
+
+       products.add(new Product(3, "Headphones", 149.49));
+
+       products.add(new Product(4, "Smartwatch", 199.99));
+
+       products.add(new Product(5, "Bluetooth Speaker", 99.99));
+
+ 
+
+       int choice;
+
+       do {
+
+           System.out.println("\n=== 🛍 E-Commerce Shopping Cart System ===");
+
+           System.out.println("1. View Products");
+
+           System.out.println("2. Add to Cart");
+
+           System.out.println("3. Remove from Cart");
+
+           System.out.println("4. View Cart");
+
+           System.out.println("5. Checkout");
+
+           System.out.println("0. Exit");
+
+           System.out.print("Enter your choice: ");
+
+           choice = sc.nextInt();
+
+ 
+
+           switch (choice) {
+
+               case 1:
+
+                   System.out.println("\nAvailable Products:");
+
+                   for (Product p : products)
+
+                       System.out.println(p);
+
+                   break;
+
+ 
+
+               case 2:
+
+                   System.out.print("Enter product ID to add: ");
+
+                   int addId = sc.nextInt();
+
+                   System.out.print("Enter quantity: ");
+
+                   int qty = sc.nextInt();
+
+                   Product addProduct = findProductById(products, addId);
+
+                   if (addProduct != null)
+
+                       cart.addItem(addProduct, qty);
+
+                   else
+
+                       System.out.println("❌ Product not found.");
+
+                   break;
+
+ 
+
+               case 3:
+
+                   System.out.print("Enter product ID to remove: ");
+
+                   int removeId = sc.nextInt();
+
+                   cart.removeItem(removeId);
+
+                   break;
+
+ 
+
+               case 4:
+
+                   cart.viewCart();
+
+                   break;
+
+ 
+
+               case 5:
+
+                   cart.checkout();
+
+                   break;
+
+ 
+
+               case 0:
+
+                   System.out.println("👋 Thank you for shopping with us!");
+
+                   break;
+
+ 
+
+               default:
+
+                   System.out.println("⚠ Invalid choice. Try again.");
+
+           }
+
+ 
+
+       } while (choice != 0);
+
+ 
+
+       sc.close();
+
+   }
+
+ 
+
+   private static Product findProductById(List<Product> products, int id) {
+
+       for (Product p : products) {
+
+           if (p.getId() == id)
+
+               return p;
+
+       }
+
+       return null;
+
+   }
+
+}
